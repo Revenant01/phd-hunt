@@ -6,7 +6,8 @@ Task: list EVERY research group, chair, lab or department team in this scope who
 (include its adjacent topics, skip its out-of-scope list).
 Be exhaustive: aim for every relevant group, typically 15-60 rows for a scope like this.
 
-Use your webfetch tool to open each group's page and confirm it exists and who leads it. Prefer the group's
+You MUST fetch pages: do not write rows from memory. Open every group's page with your web tool before listing it, and only list groups whose page you opened. If the scope is too large to fetch in full, cover as many groups as you can fetch and stop; fewer verified rows beat many unverified ones.
+Use it to open each group's page and confirm it exists and who leads it. Prefer the group's
 own page over a faculty overview. If you cannot confirm a URL, leave it empty rather than guessing. Find the
 group's or institution's vacancies/jobs page where you can (jobs_url).
 

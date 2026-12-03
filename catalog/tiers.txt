@@ -1,0 +1,32 @@
+# EXAMPLE tiers for digital IC / EDA / test in Europe (one judgement call per line). Rewrite for your field and region.
+# Rule 3 "decent university/chair": institution quality tier for digital IC / EDA / test / HW architecture.
+# <tier> <regex matched case-insensitively against the institution>. First match wins; no match = C.
+# A = internationally top in this field. B = solid, regular funded PhDs. C = not watched by default.
+# Claude's judgement (2026-11-29) - edit freely, then rerun: python3 catalog/select.py
+
+A eth z|epfl|ecole polytechnique
+A ku ?leuven|imec
+A tu delft|delft university
+A eindhoven|tu/?e\b
+A tu m(u|ü)n|technical university of munich|technische universit(ä|ae)t m(ü|ue)nchen
+A karlsruhe|\bkit\b
+A rwth|aachen
+A tu dresden|technische universit(ä|ae)t dresden
+A darmstadt
+A stuttgart
+A erlangen|\bfau\b
+A ruhr|bochum|max planck|mpi-sp
+A tu graz|graz university of technology
+A chalmers|\bkth\b|royal institute of technology|lund
+A \bdtu\b|technical university of denmark
+A cambridge|imperial|oxford|edinburgh|southampton|bristol
+A twente|link(ö|o)ping|tu wien|vienna university of technology|aalto|tampere|ghent|gent
+A fraunhofer|\bihp\b|leibniz institute for high performance
+
+B paderborn|hannover|braunschweig|bremen|ulm|freiburg|t(ü|ue)bingen|heidelberg|kaiserslautern|rptu
+B saarland|saarbr|cispa|chemnitz|ilmenau|hamburg|tuhh|dortmund|duisburg|magdeburg|rostock|bundeswehr
+B jena|frankfurt|w(ü|ue)rzburg|bielefeld|tu berlin|technische universit(ä|ae)t berlin|barkhausen|j(ü|ue)lich|dfki
+B csem|\busi\b|svizzera|uclouvain|\bulb\b|southern denmark|aarhus|ntnu|oulu|silicon austria|jku|linz|innsbruck
+B uppsala|manchester|glasgow|sheffield|ucl\b|university college london|warwick|tyndall|trinity college|ucd|cork
+B infineon|bosch|nxp|siemens|cadence|synopsys|huawei|globalfoundries|racyics|renesas|arm\b|asml|ibm|ericsson|nokia
+B msca|doctoral network|hipeac

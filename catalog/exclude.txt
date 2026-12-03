@@ -1,0 +1,3 @@
+# Rows removed from catalog.csv on every merge. <field> <regex, case-insensitive>   # reason
+# field: head | group | institution | id
+# head some-professor   # example: do not target

@@ -1,0 +1,7 @@
+# One source per line:  <kind> <url>  # label
+#   rss             = feed; every new entry becomes an item
+#   page            = web page; only newly added text becomes an item
+#   smartrecruiters = SmartRecruiters postings API search; only PhD/Promotion titles kept
+# Job boards behind Cloudflare (jobs.ac.uk, FindAPhD, EURAXESS, AcademicPositions) block scripts: use their email alerts.
+rss https://export.arxiv.org/rss/cs.AR  # arXiv Hardware Architecture: change to your category
+#smartrecruiters https://api.smartrecruiters.com/v1/companies/<CompanyId>/postings?q=PhD&limit=100  # <Company> PhD

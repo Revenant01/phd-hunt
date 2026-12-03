@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": ["Bash(python3 scout/scout.py:*)", "Bash(python3 scout/test_scout.py)", "Bash(bin/ask-llm:*)", "Bash(bin/daily)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Read|Bash|Grep|Glob",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-secrets.sh" }] }
+    ]
+  }
+}

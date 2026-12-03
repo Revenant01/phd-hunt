@@ -1,0 +1,27 @@
+#!/bin/bash
+# Independent fact-check of catalog.csv: split unchecked rows into batches, one LLM worker per batch
+# (parallel, models rotated), then apply results (python3 catalog/apply_checks.py).
+#   bin/verify-catalog [batch_size]     default 20 rows per worker
+set -uo pipefail
+cd "$(dirname "$0")/.."
+size=${1:-20}
+rm -rf catalog/verify && mkdir -p catalog/verify
+python3 - "$size" <<'EOF'
+import csv, sys
+rows = [r for r in csv.DictReader(open("catalog.csv", encoding="utf-8-sig")) if not r.get("check")]
+n = int(sys.argv[1])
+for i in range(0, len(rows), n):
+    with open(f"catalog/verify/batch-{i // n:02d}.in.csv", "w", newline="") as f:
+        w = csv.writer(f, quoting=csv.QUOTE_ALL); w.writerow(["id", "institution", "group", "head", "url"])
+        w.writerows([r["id"], r["institution"], r["group"], r["head"], r["url"]] for r in rows[i:i + n])
+print(f"{len(rows)} rows -> {-(-len(rows) // n)} batches")
+EOF
+models=(long fast alt); i=0
+prompt=$(cat catalog/verify-prompt.txt)
+for f in catalog/verify/batch-*.in.csv; do
+  m=${models[$((i % 3))]}; i=$((i + 1)); out=${f%.in.csv}.out.csv
+  ( bin/ask-llm "$m" "$prompt" "$f" > "$out" 2> "${out%.csv}.err" || echo "FAILED $f" ) &
+  (( i % 12 == 0 )) && wait   # at most 12 workers at once
+done
+wait
+python3 catalog/apply_checks.py

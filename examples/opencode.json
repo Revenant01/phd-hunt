@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "worker": {
+      "description": "PhD scout worker: answers from the prompt, attached files and web pages only. No local file access, so injected page text cannot read secrets.",
+      "mode": "primary",
+      "tools": {
+        "read": false, "grep": false, "glob": false, "list": false,
+        "bash": false, "edit": false, "write": false, "patch": false,
+        "task": false, "todowrite": false, "todoread": false
+      },
+      "permission": { "webfetch": "allow" }
+    }
+  }
+}

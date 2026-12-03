@@ -1,0 +1,12 @@
+#!/bin/bash
+# Evening run (cron/launchd/systemd timer; see README): fetch sources, score new items (bin/triage), rebuild dashboard, notify.
+# Costs zero Claude tokens.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+[ -f config.env ] && . config.env
+mkdir -p data
+python3 scout/scout.py fetch 2> data/fetch-errors.log
+bin/triage
+python3 scout/report.py
+open_count=$(python3 scout/scout.py list new --json | python3 -c "import json,sys; print(len(json.load(sys.stdin)))")
+MSG="$open_count to review"; [ -n "${NOTIFY_CMD:-}" ] && eval "$NOTIFY_CMD" || true

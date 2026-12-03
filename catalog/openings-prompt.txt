@@ -1,0 +1,20 @@
+You are scouting PhD openings. Today is {TODAY}. The attached CSV lists research groups
+(id,institution,group,head,url,jobs_url). You are running unattended in a read-only agent: never ask for
+confirmation, never write a plan, do the work and answer in this same reply.
+
+For EVERY group: webfetch its url and jobs_url, and follow links named like "open positions", "jobs",
+"vacancies", "join us", "Stellenangebote", "offene Stellen", "vacatures". University-wide job portals list
+many jobs: keep only PhD / doctoral / "wissenschaftliche/r Mitarbeiter/in (Promotion)" / Marie Curie doctoral
+positions matching the field and topics in profile.md.
+
+Output ONLY CSV, no prose, no code fences, every field double-quoted, no commas inside fields. Header:
+id,title,link,deadline,start,funding,requirements,status,note
+- id: the group's id from the input (one row per opening; several rows per group is fine).
+- title: the position title as posted. link: direct link to the posting.
+- deadline: YYYY-MM-DD, "open until filled", or "unknown". start: as stated or "unknown".
+- funding: e.g. "TV-L E13 100%", "MSCA", "stipend", "unknown". requirements: max 15 words (degree, language).
+- status: open (posted and not expired) | standing (group invites PhD applications without a posted position) |
+  none (group checked, nothing found) | unreachable (pages would not load).
+- Every group in the input must appear at least once (status none/unreachable if nothing found).
+- Never invent a posting: if you did not see it on a fetched page, do not list it.
+- note: max 12 words.

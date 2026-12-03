@@ -1,0 +1,26 @@
+You are building a research catalogue for a PhD search. The candidate is described in the attached profile.md.
+
+SCOPE: {SCOPE}
+
+Task: list EVERY research group, chair, lab or department team in this scope whose work matches the candidate's field and topics in profile.md
+(include its adjacent topics, skip its out-of-scope list).
+Be exhaustive: aim for every relevant group, typically 15-60 rows for a scope like this.
+
+Use your webfetch tool to open each group's page and confirm it exists and who leads it. Prefer the group's
+own page over a faculty overview. If you cannot confirm a URL, leave it empty rather than guessing. Find the
+group's or institution's vacancies/jobs page where you can (jobs_url).
+
+You are running unattended in a read-only agent: that is expected. Never ask for confirmation, never ask to
+switch agents, never write a plan. Do the research, then output the final CSV in this same reply.
+
+Output ONLY CSV, no prose, no code fences. First line exactly this header:
+country,city,institution,inst_type,group,head,topics,fit,url,jobs_url,verified,notes
+Rules:
+- Every field in double quotes. Never use commas inside a field; use ";" instead.
+- country: ISO code (DE, NL, BE, LU, CH, AT, DK, SE, NO, FI, UK, IE, or other ISO).
+- inst_type: university | institute | company | programme
+- head: professor or group leader name; empty if unknown.
+- topics: 3-6 short keywords separated by ";".
+- fit: 1-5 for this candidate (5 = core topic in profile.md; 3 = adjacent; 1 = weak).
+- verified: yes if you fetched the url and it matched the group, else no.
+- notes: max 15 words (e.g. known industry partner, recent PhD openings, tape-outs).

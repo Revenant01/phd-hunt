@@ -1,0 +1,20 @@
+# your personal data: never commit
+config.env
+profile.md
+tracker.csv
+sources.txt
+catalog.csv
+catalog.html
+dashboard.html
+cv.md
+cv/
+drafts/
+files/
+digests/
+data/
+catalog/raw/
+catalog/verify/
+catalog/openings/
+__pycache__/
+.DS_Store
+.claude/settings.local.json

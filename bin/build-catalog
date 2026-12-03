@@ -1,0 +1,20 @@
+#!/bin/bash
+# Fan out one LLM worker per line of catalog/shards.txt (in parallel) -> catalog/raw/<id>.csv,
+# then merge into catalog.csv. Rerun to refresh; `bin/build-catalog <id>...` reruns only those shards.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p catalog/raw
+want=" $* "
+while IFS='|' read -r id model scope; do
+  id=$(echo $id); model=$(echo $model)
+  [[ -z $id || $id == \#* ]] && continue
+  [[ $# -gt 0 && $want != *" $id "* ]] && continue
+  prompt=$(cat catalog/prompt.txt); prompt=${prompt//\{SCOPE\}/$scope}
+  # write to .tmp and replace the shard only on success with rows: a failed rerun keeps the old rows
+  ( bin/ask-llm "$model" "$prompt" profile.md > "catalog/raw/$id.tmp" 2> "catalog/raw/$id.err" \
+      && grep -q '^"' "catalog/raw/$id.tmp" && mv "catalog/raw/$id.tmp" "catalog/raw/$id.csv" \
+      && echo "done $id ($(wc -l < catalog/raw/$id.csv) lines)" \
+      || { rm -f "catalog/raw/$id.tmp"; echo "FAILED $id, kept previous rows (see catalog/raw/$id.err)"; } ) &
+done < catalog/shards.txt
+wait
+python3 catalog/merge.py

@@ -1,0 +1,34 @@
+#!/bin/bash
+# Search every watched catalogue group for current PhD openings: batches of N groups, one LLM worker
+# per batch (max 12 at once, models rotated), then load results into data/phd.db.
+#   bin/find-openings [batch_size] [--missing]   default 10; --missing = only groups absent from last run
+set -uo pipefail
+cd "$(dirname "$0")/.."
+size=${1:-10}; mode=${2:-}
+mkdir -p catalog/openings
+[ "$mode" = "--missing" ] || rm -f catalog/openings/*
+python3 - "$size" "$mode" <<'EOF'
+import csv, glob, sys
+sys.path.insert(0, "catalog"); import apply_openings as a
+done = set()
+if sys.argv[2] == "--missing":
+    for f in glob.glob("catalog/openings/*.out.csv"):
+        done |= {r["id"] for r in a.parse(open(f).read())}
+rows = [r for r in csv.DictReader(open("catalog.csv", encoding="utf-8-sig")) if r["watch"] == "yes" and r["id"] not in done]
+n, tag = int(sys.argv[1]), "m" if done else "b"
+for i in range(0, len(rows), n):
+    with open(f"catalog/openings/{tag}{i // n:02d}.in.csv", "w", newline="") as f:
+        w = csv.writer(f, quoting=csv.QUOTE_ALL); w.writerow(["id", "institution", "group", "head", "url", "jobs_url"])
+        w.writerows([r["id"], r["institution"], r["group"], r["head"], r["url"], r["jobs_url"]] for r in rows[i:i + n])
+print(f"{len(rows)} groups -> {-(-len(rows) // n)} batches")
+EOF
+models=(long fast alt); i=0
+prompt=$(cat catalog/openings-prompt.txt); prompt=${prompt//\{TODAY\}/$(date +%F)}
+for f in catalog/openings/*.in.csv; do
+  out=${f%.in.csv}.out.csv; [ -s "$out" ] && continue
+  m=${models[$((i % 3))]}; i=$((i + 1))
+  ( bin/ask-llm "$m" "$prompt" "$f" > "$out" 2> "${out%.csv}.err" || echo "FAILED $f" ) &
+  (( i % 12 == 0 )) && wait
+done
+wait
+python3 catalog/apply_openings.py

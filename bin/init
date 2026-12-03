@@ -1,0 +1,7 @@
+#!/bin/bash
+# First-time setup: copy the examples to their working names (never overwrites).
+cd "$(dirname "$0")/.."
+cp -n config.example.env config.env; cp -n examples/profile.example.md profile.md
+cp -n examples/tracker.example.csv tracker.csv; cp -n examples/sources.example.txt sources.txt
+mkdir -p data digests drafts catalog/raw
+echo "Now edit config.env (your LLM) and profile.md (your field), then follow README step 3."

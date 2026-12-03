@@ -1,0 +1,26 @@
+#!/bin/bash
+# Score every unscored 'new' item against profile.md with the LLM (batches of 40), store in data/phd.db.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+python3 scout/scout.py list new --unscored --json > data/new.json
+total=$(python3 -c "import json; print(len(json.load(open('data/new.json'))))")
+[ "$total" -eq 0 ] && { echo "0 to score"; exit 0; }
+python3 - <<'EOF'
+import json
+items = json.load(open("data/new.json"))
+for i in range(0, len(items), 40):
+    json.dump(items[i:i + 40], open(f"data/triage-{i // 40:02d}.json", "w"), indent=1)
+EOF
+for f in data/triage-*.json; do
+  ( bin/ask-llm long "You triage PhD openings, research pages and papers for the person in profile.md.
+Score every item in the JSON file 0-10 for how useful it is to their PhD search:
+10 = open funded PhD squarely in the field and topics of profile.md that they meet;
+7-9 = strong fit with a gap; 4-6 = adjacent or unclear; 0-3 = off-field, closed, or violates a must-have in profile.md.
+A [standing call] from a strong-fit group scores 6-8. Use only facts in the items.
+Output ONLY a JSON array, no prose: [{\"id\": \"<id>\", \"score\": <int>, \"reason\": \"<max 20 words>\"}]" \
+      profile.md "$f" > "${f%.json}.out" && python3 scout/scout.py scores "${f%.json}.out" \
+    || echo "triage failed for $f" >> data/fetch-errors.log ) &
+done
+wait
+rm -f data/triage-*.json
+echo "$total scored"
